@@ -289,18 +289,10 @@
     }
   }
 
-  /* ---------- Card previews (decorative, aria-hidden). Stage 7a (11.11.2026): they take turns
-     (assets/js/wp.js, the conductor of mrlololi.com). The base styles are the finished picture (no
-     JS, reduced motion, «Bewegung pausieren»); data-play="start" is the first frame, "run" plays it
-     once, then it rests at least 3 s and fades out (is-fading) before the next card plays. ---------- */
-
-  .project__visual > * {
-    transition: opacity 0.45s var(--ease);
-  }
-
-  .project__visual.is-fading > * {
-    opacity: 0;
-  }
+  /* ---------- Card previews (decorative, aria-hidden). Stage 7a (11.11.2026) / Design v7 Stage 0:
+     they take turns (assets/js/wp.js, the conductor of mrlololi.com). The base styles are the
+     finished picture (no JS, reduced motion, «Bewegung pausieren», phones < 800 px); data-play="start"
+     is the first frame, "run" plays it once, then it rests at least 3 s. Nothing ever fades out. ---------- */
 
   html[data-motion="paused"] .project__visual *,
   html[data-motion="paused"] .nf__scene * {
@@ -382,14 +374,14 @@
   .pv-lang__b--3 { background: var(--pist); }
   .pv-lang__b--4 { background: var(--lav); }
 
-  [data-play="start"] .pv-lang__b { opacity: 0; }
+  [data-play="start"] .pv-lang__b { background: #FFFFFF; border-color: rgb(43 42 51 / 0.25); }
   [data-play="run"] .pv-lang__b { animation: pv-pop 0.55s var(--ease) 0.2s both; }
   [data-play="run"] .pv-lang__b--2 { animation-delay: 0.7s; }
   [data-play="run"] .pv-lang__b--3 { animation-delay: 1.2s; }
   [data-play="run"] .pv-lang__b--4 { animation-delay: 1.7s; }
 
   @keyframes pv-pop {
-    from { opacity: 0; transform: translateY(10px) scale(0.9); }
+    from { background: #FFFFFF; border-color: rgb(43 42 51 / 0.25); transform: translateY(4px) scale(0.96); }
   }
 
   /* KI: three mails get their decision chip */
@@ -430,13 +422,13 @@
   .pv-ki__chip--human { background: var(--pink); }
   .pv-ki__chip--spam { background: #E3DBE2; }
 
-  [data-play="start"] .pv-ki__chip { opacity: 0; }
+  [data-play="start"] .pv-ki__chip { background: #E3DBE2; }
   [data-play="run"] .pv-ki__chip { animation: pv-chip 0.5s var(--ease) 0.4s both; }
   [data-play="run"] .pv-ki__chip--human { animation-delay: 1.2s; }
   [data-play="run"] .pv-ki__chip--spam { animation-delay: 2s; }
 
   @keyframes pv-chip {
-    from { opacity: 0; transform: scale(0.6); }
+    from { background: #E3DBE2; transform: scale(0.92); }
   }
 
   /* ---------- Cards reveal calmly on scroll (and again on re-entry) ---------- */

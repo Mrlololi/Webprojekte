@@ -14,7 +14,7 @@
  *
  * If you add a file the app needs, add it to FILES as well.
  */
-var CACHE = 'langstarter-v7'; // R7: mrl-kit silent mascots and enter.js
+var CACHE = 'langstarter-v8'; // Design v7 Stage 0: mrl-kit motion.js (no fade-to-0, static <800px)
 var TIMEOUT_MS = 3000;
 var FILES = [
   './',

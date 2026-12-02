@@ -1,43 +1,11 @@
-// mrl-kit motion.js VERSION d2757e6cb059 (vendored from mrlololi-site/site/assets/js/kit/; do not edit here, run tools/sync-mrl-kit.mjs)
-// Stage 6c: one controller for every demo (hero line, problem cards, price pictures, process steps,
-// tool row, KI demo, 404 scene). Iva's rule (29.10.2026): a demo loops calmly while it is visible.
-// - The HTML shows the end frame (solved), for no JS and reduced motion.
-// - Visible enough (a third of it, or a third of the window for tall ones): it plays from its start
-//   frame, rests on its end frame for a moment and plays again, for as long as it stays visible.
-// - Off-screen or hidden tab: it stops and goes back to its start frame, so the next entry plays
-//   forward again (never «solved», then a jump back to «broken»).
-// - Every looping demo has a pause button (WCAG 2.2.2, 44 px, «Pause» / «Abspielen»); a paused
-//   demo shows its end frame and stays paused for the visit (sessionStorage).
-// - Reduced motion: no autoplay, the end frame; the button steps through the frames (demos with a
-//   single frame hide it there, so no button does nothing).
-// Stage 6f (4.11.2026), one conductor:
-// - Only the demo nearest the centre of the window plays; the rows (tools, «Weitere Leistungen»)
-//   follow the same rule now. It is decided again while scrolling.
-// - After each round at least 2.5 s on the end frame, then a soft reset: it fades to grey (class
-//   is-fading) before the start frame, never a hard cut.
-// - One global «Bewegung pausieren» (footer, localStorage): every demo stays on its end frame.
-// The demo element carries data-play="start|run|end" for the CSS; without it the CSS shows the end.
-// Stage 7a (11.11.2026): this file is the shared motion core of the mascot kit (assets/js/kit/). The
-// main site imports it directly; Webprojekte keeps a vendored copy (site/assets/js/mrl-kit/, checked by
-// tools/sync-mrl-kit.mjs). Same attribute and key on both: html[data-motion="paused"] and localStorage
-// «motion-paused» (one origin, so a pause on mrlololi.com holds on /Webprojekte/ too).
-// Two options for a row of pictures that take turns (the Webprojekte hub): rotate (when one round
-// ends, the next visible one in page order plays; pointing at or focusing its card takes the turn) and
-// idle: 'end' (a picture that waits shows its finished frame, not its start frame).
-// Stage 7b, conductor v2 (design system 5.3):
-// - Default hold for every demo: the pointer, the focus or a text selection inside it. While held no
-//   new round starts and no fade or reset happens; a round that already runs may finish. A caller's
-//   own held() is OR-ed with it. Exception: a rotate row with a card (the Webprojekte hub) keeps 7a:
-//   pointing at or focusing the card takes the turn.
-// - stage.claim(el, ms): a one-off moment (a FAQ answer, a run-log round the visitor started). The
-//   running loop fades to its end frame and holds; nothing else starts until the returned release()
-//   is called or ms have passed. The demo of el itself may play then, even with the pointer inside.
-// - rounds (default 3): then the loop stops on its end frame; the count starts again when the block
-//   re-enters the window, on replay() and when the visitor resumes it. Ambient rows pass Infinity.
-// - rest when the caller gives none: clamp(2500, 0.6 x round length, 4000) ms.
-// - No loop starts inside a section that has [data-entering] (set by kit/enter.js; this file never
-//   imports it: GeoAPP and Language Starter precache only this file for offline use).
+// mrl-kit motion.js VERSION 388b2d9ec50e (vendored from mrlololi-site/site/assets/js/kit/; do not edit here, run tools/sync-mrl-kit.mjs)
+// Motion conductor (design system 5.3, Stage 0): one active demo nearest the centre, max 3 rounds
+// then rests on end frame (Infinity for ambient marquees), state reset without fade-to-0, no scene
+// loops below 800 px, global pause via html[data-motion="paused"] / localStorage «motion-paused».
+// Vendored into Webprojekte (tools/sync-mrl-kit.mjs); imports nothing (offline SW precaches only it).
 export const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const narrow = matchMedia('(max-width: 799.98px)');
+const phoneStill = (d) => narrow.matches && Number.isFinite(d.rounds);
 const all = [];
 let io = null;
 let lastTurn = null; // rotate: the demo whose round ended last
@@ -105,6 +73,7 @@ function observer() {
   // A text selection inside a demo holds it.
   document.addEventListener('selectionchange', () => { if (all.some((d) => d.looping)) decide(); });
   reduceMotion.addEventListener('change', () => { all.forEach((d) => { if (d.looping) stop(d, 'end'); paint(d); }); decide(); });
+  narrow.addEventListener('change', () => { all.forEach((d) => { if (phoneStill(d)) { if (d.looping) stop(d, 'end'); else { clearTimeout(d.timer); d.hooks.finish(); set(d, 'end'); } } }); decide(); });
   // Nearest to the centre changes while scrolling, also without crossing a threshold.
   let queued = false;
   addEventListener('scroll', () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; decide(); }); }, { passive: true });
@@ -144,28 +113,29 @@ export const stage = {
 };
 const claimed = () => Boolean(claim) && performance.now() < claim.until;
 
-// A loop silenced by a claim: it fades to its end frame and holds there.
+// A loop silenced by a claim: it settles to its end frame and holds there (never fades to transparent).
 function fadeOut(d) {
   d.looping = false;
   clearTimeout(d.timer);
-  d.el.classList.add('is-fading');
-  d.timer = setTimeout(() => { d.el.classList.remove('is-fading'); d.hooks.finish(); set(d, 'end'); }, FADE);
+  d.hooks.finish();
+  set(d, 'end');
 }
 
-// The free demo nearest the centre loops; every other one holds its start frame (its end, when paused).
+// The free demo nearest the centre loops; every other one holds its start frame (its end, when paused or on phones).
 function decide() {
   const can = (d) => d.auto && d.enough && !d.done && !d.paused && !motion.paused && !document.hidden && !reduceMotion.matches
-    && !d.el.closest('[data-entering]') && (!claimed() || d.claimed);
+    && !phoneStill(d) && !d.el.closest('[data-entering]') && (!claimed() || d.claimed);
   const free = all.filter(can);
   const best = turn(free) || free.sort((a, b) => distance(a) - distance(b))[0];
   for (const d of all) {
     if (!d.auto) continue;
     if (d === best) { if (!d.looping) { d.looping = true; begin(d); } continue; }
-    if (claimed() && !d.claimed) continue; // faded by the claim, it holds its end frame
+    if (claimed() && !d.claimed) continue; // settled by the claim, it holds its end frame
     if (d.done && !d.looping) continue; // three rounds played: it stays on its end frame
-    const still = d.paused || motion.paused || reduceMotion.matches || d.idle === 'end';
+    const still = d.paused || motion.paused || reduceMotion.matches || phoneStill(d) || d.idle === 'end';
     if (d.looping) stop(d, still ? 'end' : 'start');
     else if (!still && d.phase !== 'start') { d.hooks.reset(); set(d, 'start'); }
+    else if (still && d.phase !== 'end') { d.hooks.finish(); set(d, 'end'); }
   }
 }
 
@@ -182,28 +152,23 @@ function turn(free) {
   return ok[0];
 }
 
-// A waiting picture that shows its finished frame fades out before it starts (no hard cut).
+// Stage 0 (nothing ever disappears): a new round starts with a state change while every element stays visible.
 function begin(d) {
-  // Held (the visitor reads in it): no new round, no fade; it starts once the hold ends.
+  // Held (the visitor reads in it): no new round; it starts once the hold ends.
   if (held(d)) { d.timer = setTimeout(() => { if (d.looping) begin(d); }, 250); return; }
-  // Rule 7 (18.11.2026): any picture that shows its finished frame fades first, also one that played once
-  // on load (404, hero) and now starts its first loop; only a picture on its start frame begins at once.
-  if (d.phase !== 'end') { cycle(d); return; }
-  d.el.classList.add('is-fading');
-  d.timer = setTimeout(() => { if (d.looping) cycle(d); else d.el.classList.remove('is-fading'); }, FADE);
+  cycle(d);
 }
 
 function cycle(d) {
   clearTimeout(d.timer);
-  d.el.classList.remove('is-fading');
   d.hooks.reset();
   set(d, 'start');
   void d.el.offsetWidth; // a reflow, so the CSS animations of «run» start again from 0
   set(d, 'run');
   d.el.dispatchEvent(new CustomEvent('demo:run'));
   const ms = d.hooks.play() ?? d.duration;
-  // The round runs to its end (only the caller's own held() can stop its clock); the rest and the
-  // fade after it wait for the default hold too.
+  // The round runs to its end (only the caller's own held() can stop its clock); the rest
+  // after it waits for the default hold too.
   wait(d, ms, () => {
     d.hooks.finish();
     set(d, 'end');
@@ -211,16 +176,12 @@ function cycle(d) {
     if (d.round >= d.rounds) { d.looping = false; d.done = true; decide(); return; }
     wait(d, d.rest, () => {
       if (!d.looping) return;
-      d.el.classList.add('is-fading');
-      d.timer = setTimeout(() => {
-        if (!d.looping) { d.el.classList.remove('is-fading'); return; }
-        if (!d.rotate) { cycle(d); return; }
-        // Rotate: hand the turn on; this picture comes back on its finished frame.
-        lastTurn = d;
-        d.want = false;
-        stop(d, 'end');
-        decide();
-      }, FADE);
+      if (!d.rotate) { cycle(d); return; }
+      // Rotate: hand the turn on; this picture stays on its finished frame.
+      lastTurn = d;
+      d.want = false;
+      stop(d, 'end');
+      decide();
     }, () => held(d));
   });
 }
@@ -245,7 +206,6 @@ function wait(d, ms, fn, hold = () => Boolean(d.hooks.held?.())) {
 function stop(d, frame) {
   d.looping = false;
   clearTimeout(d.timer);
-  d.el.classList.remove('is-fading');
   if (frame === 'end') { d.hooks.finish(); set(d, 'end'); } else { d.hooks.reset(); set(d, 'start'); }
 }
 
@@ -302,7 +262,7 @@ export function demo(el, { reset = () => {}, play = () => {}, finish = () => {},
     set(d, 'end');
     if (d.looping) d.timer = setTimeout(() => { if (d.looping) cycle(d); }, d.rest);
   };
-  d.replay = () => { d.round = 0; d.done = false; if (reduceMotion.matches || d.paused || motion.paused) { finish(); set(d, 'end'); } else if (d.looping) cycle(d); else decide(); };
+  d.replay = () => { d.round = 0; d.done = false; if (reduceMotion.matches || d.paused || motion.paused || phoneStill(d)) { finish(); set(d, 'end'); } else if (d.looping) cycle(d); else decide(); };
   all.push(d);
   const toggle = () => {
     d.paused = !d.paused;
@@ -341,11 +301,16 @@ export function demo(el, { reset = () => {}, play = () => {}, finish = () => {},
     });
   }
   if (reduceMotion.matches || !('IntersectionObserver' in window) || manual) return d;
-  if (d.paused || motion.paused || idle === 'end') set(d, 'end');
+  if (d.paused || motion.paused || phoneStill(d) || idle === 'end') { finish(); set(d, 'end'); }
   else if (loadMs > 0) {
-    // Leave the CSS alone while it plays on load, rest on its end frame, then the loop decides.
+    // Leave the CSS alone while it plays on load, rest on its end frame, then the loop decides (counts as round 1).
     d.auto = false;
-    d.timer = setTimeout(() => { set(d, 'end'); d.timer = setTimeout(() => { d.auto = true; decide(); }, d.rest); }, loadMs);
+    d.timer = setTimeout(() => {
+      if (phoneStill(d)) { d.auto = true; finish(); set(d, 'end'); return; }
+      d.round = 1;
+      set(d, 'end');
+      d.timer = setTimeout(() => { d.auto = true; decide(); }, d.rest);
+    }, loadMs);
   } else {
     reset();
     set(d, 'start');

@@ -1,4 +1,4 @@
-// mrl-kit enter.js VERSION d2757e6cb059 (vendored from mrlololi-site/site/assets/js/kit/; do not edit here, run tools/sync-mrl-kit.mjs)
+// mrl-kit enter.js VERSION 388b2d9ec50e (vendored from mrlololi-site/site/assets/js/kit/; do not edit here, run tools/sync-mrl-kit.mjs)
 // Entrances (Stage 7b, design system 5.2): IntersectionObserver and Web Animations, no GSAP.
 // [data-enter="lines"] a heading (rises 16 px), [data-enter="stagger"] a list whose children arrive one
 // by one, [data-enter] a single block (24 px). 500 ms, --ease-soft, once per page view, never hidden
