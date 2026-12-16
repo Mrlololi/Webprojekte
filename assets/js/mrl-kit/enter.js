@@ -1,4 +1,4 @@
-// mrl-kit enter.js VERSION 388b2d9ec50e (vendored from mrlololi-site/site/assets/js/kit/; do not edit here, run tools/sync-mrl-kit.mjs)
+// mrl-kit enter.js VERSION 1586c4738929 (vendored from mrlololi-site/site/assets/js/kit/; do not edit here, run tools/sync-mrl-kit.mjs)
 // Entrances (Stage 7b, design system 5.2): IntersectionObserver and Web Animations, no GSAP.
 // [data-enter="lines"] a heading (rises 16 px), [data-enter="stagger"] a list whose children arrive one
 // by one, [data-enter] a single block (24 px). 500 ms, --ease-soft, once per page view, never hidden
@@ -18,7 +18,12 @@ const SAFETY = 600;
 
 // skip(el): elements another script animates (the SplitText lines on wide home pages, motion.js).
 export function initEnter({ skip = () => false } = {}) {
-  // R6 (25.11.2026): below 800 px no entrance animations at all (content always visible at rest).
+  // R6 (25.11.2026): below 800 px no entrance animations at all (content always visible at rest). v8.1: what
+  // is marked data-enter-phone only gets its data-entered in view (its CSS lights up once, nothing waits hidden).
+  if (matchMedia('(max-width: 799.98px)').matches && !reduceMotion.matches && !motion.paused && 'IntersectionObserver' in window) {
+    const see = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { see.unobserve(e.target); e.target.setAttribute('data-entered', ''); } }), { threshold: 0.6 });
+    document.querySelectorAll('[data-enter-phone]').forEach((el) => see.observe(el));
+  }
   if (reduceMotion.matches || motion.paused || matchMedia('(max-width: 799.98px)').matches || !('IntersectionObserver' in window) || !Element.prototype.animate) return { adopt() {} };
   const waiting = new Set();
   const busy = new Map(); // section -> running entrances

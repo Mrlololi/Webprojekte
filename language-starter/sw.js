@@ -14,7 +14,7 @@
  *
  * If you add a file the app needs, add it to FILES as well.
  */
-var CACHE = 'langstarter-v8'; // Design v7 Stage 0: mrl-kit motion.js (no fade-to-0, static <800px)
+var CACHE = 'langstarter-v9'; // v8.1: mrl-kit motion.js (phones: each scene plays once in view)
 var TIMEOUT_MS = 3000;
 var FILES = [
   './',

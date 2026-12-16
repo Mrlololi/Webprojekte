@@ -9,7 +9,7 @@
  * number in CACHE. Recordings in audio/ are not listed: each one is saved
  * the first time it is played, so it then plays offline too.
  */
-var CACHE = 'geoapp-v6'; // Design v7 Stage 0: mrl-kit motion.js (no fade-to-0, static <800px)
+var CACHE = 'geoapp-v7'; // v8.1: mrl-kit motion.js (phones: each scene plays once in view)
 var FILES = [
   './',
   './index.html',

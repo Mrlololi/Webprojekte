@@ -1,19 +1,26 @@
-// mrl-kit motion.js VERSION 388b2d9ec50e (vendored from mrlololi-site/site/assets/js/kit/; do not edit here, run tools/sync-mrl-kit.mjs)
+// mrl-kit motion.js VERSION 1586c4738929 (vendored from mrlololi-site/site/assets/js/kit/; do not edit here, run tools/sync-mrl-kit.mjs)
 // Motion conductor (design system 5.3, Stage 0): one active demo nearest the centre, max 3 rounds
 // then rests on end frame (Infinity for ambient marquees), state reset without fade-to-0, no scene
-// loops below 800 px, global pause via html[data-motion="paused"] / localStorage «motion-paused».
+// loops below 800 px (v8.1, Iva 15.12.2026: there each scene plays ONCE when it comes into view, see
+// phoneSee), global pause via html[data-motion="paused"] / localStorage «motion-paused».
 // Vendored into Webprojekte (tools/sync-mrl-kit.mjs); imports nothing (offline SW precaches only it).
 export const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 799.98px)');
 const phoneStill = (d) => narrow.matches && Number.isFinite(d.rounds);
 const all = [];
 let io = null;
+let near = null;
 let lastTurn = null; // rotate: the demo whose round ended last
 const SHARE = 1 / 3;
 const MIN_REST = 2500;
 const FADE = 450;
 // One story beat (--t-beat): at most 0.6 s of action, the rest is reading time (design system 5.4).
 export const BEAT = 1800;
+// Phones: a scene takes its start frame while it is still outside the window, so nothing is seen to
+// vanish; it plays once when half of it stands above the lowest fifth of the window (near) and keeps its
+// end frame. Peeking in for PEEK ms without playing, it goes back to the end frame. One at a time here
+// too (16.12.2026): the next scene waits for its turn, an ambient row holds where it is meanwhile.
+const PEEK = 2500;
 const restFor = (ms) => Math.min(4000, Math.max(MIN_REST, Math.round(0.6 * ms)));
 
 const store = {
@@ -29,7 +36,7 @@ export const motion = {
     try { localStorage.setItem('motion-paused', v ? '1' : '0'); } catch { /* not kept */ }
     document.documentElement.dataset.motion = v ? 'paused' : 'on';
     document.dispatchEvent(new CustomEvent('motion:change', { detail: v }));
-    for (const d of all) { if (d.looping) stop(d, 'end'); else if (v) { d.hooks.finish(); set(d, 'end'); } paint(d); }
+    for (const d of all) { if (d.looping) stop(d, 'end'); else if (v) { clearTimeout(d.timer); d.hooks.finish(); set(d, 'end'); } paint(d); }
     decide();
   },
 };
@@ -59,6 +66,7 @@ function observer() {
     for (const e of entries) {
       const d = all.find((x) => x.el === e.target);
       if (!d) continue;
+      if (phoneStill(d)) { phoneSee(d, e.isIntersecting); continue; }
       const was = d.enough;
       d.enough = e.isIntersecting && (e.intersectionRatio >= SHARE || e.intersectionRect.height >= SHARE * innerHeight);
       if (!e.isIntersecting && was !== false) d.left = true;
@@ -67,17 +75,59 @@ function observer() {
     }
     decide();
   }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
+  near = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const d = all.find((x) => x.el === e.target);
+      if (!d || !phoneStill(d)) continue;
+      d.enough = e.isIntersecting && (e.intersectionRatio >= 0.5 || e.intersectionRect.height >= SHARE * innerHeight);
+      if (d.enough && d.auto && !d.played && !still(d)) once(d);
+      else if (!d.enough && d.phase === 'start' && !d.looping) peek(d);
+    }
+  }, { rootMargin: '0px 0px -20% 0px', threshold: Array.from({ length: 11 }, (_, i) => i / 10) });
   document.addEventListener('visibilitychange', decide);
   // An entrance ends (kit/enter.js removes data-entering): the loop of that section may start now.
   new MutationObserver(() => decide()).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-entering'] });
   // A text selection inside a demo holds it.
   document.addEventListener('selectionchange', () => { if (all.some((d) => d.looping)) decide(); });
   reduceMotion.addEventListener('change', () => { all.forEach((d) => { if (d.looping) stop(d, 'end'); paint(d); }); decide(); });
-  narrow.addEventListener('change', () => { all.forEach((d) => { if (phoneStill(d)) { if (d.looping) stop(d, 'end'); else { clearTimeout(d.timer); d.hooks.finish(); set(d, 'end'); } } }); decide(); });
+  narrow.addEventListener('change', () => { all.forEach((d) => { if (phoneStill(d)) stop(d, 'end'); paint(d); }); decide(); });
   // Nearest to the centre changes while scrolling, also without crossing a threshold.
   let queued = false;
   addEventListener('scroll', () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; decide(); }); }, { passive: true });
   return io;
+}
+
+const still = (d) => d.paused || motion.paused || reduceMotion.matches;
+function phoneSee(d, inside) {
+  const came = inside && d.seen === false;
+  d.seen = inside;
+  if (!inside) { if (d.phase !== 'end') stop(d, 'end'); return; }
+  if (!came || !d.auto || d.played || d.idle === 'end' || still(d)) return;
+  stop(d, 'start');
+  peek(d);
+}
+function peek(d) { clearTimeout(d.timer); d.timer = setTimeout(() => stop(d, 'end'), PEEK); }
+const ambient = (d) => !Number.isFinite(d.rounds);
+const playing = () => all.find((d) => phoneStill(d) && d.looping);
+// The scene that played is over: the nearest waiting one, else the ambient row goes on.
+function next() {
+  if (!narrow.matches || playing()) return;
+  const d = all.filter((x) => phoneStill(x) && x.enough && x.auto && !x.played && !still(x)).sort((a, b) => distance(a) - distance(b))[0];
+  if (d) once(d);
+  if (playing()) return;
+  for (const x of all) if (x.phase === 'hold') set(x, 'run');
+  decide();
+}
+// One round on a phone, then the end frame for good (until the visitor taps the picture again).
+function once(d) {
+  if (d.hooks.held?.()) return;
+  if (playing()) { clearTimeout(d.timer); return; } // waits on its start frame, see next
+  for (const x of all) if (ambient(x) && x.looping) set(x, 'hold');
+  d.played = true;
+  d.looping = true;
+  const ms = run(d);
+  paint(d);
+  wait(d, ms, () => { stop(d, 'end'); paint(d); });
 }
 
 const set = (d, phase) => { d.phase = phase; d.el.dataset.play = phase; d.hooks.state?.(phase); };
@@ -119,23 +169,24 @@ function fadeOut(d) {
   clearTimeout(d.timer);
   d.hooks.finish();
   set(d, 'end');
+  queueMicrotask(next);
 }
 
-// The free demo nearest the centre loops; every other one holds its start frame (its end, when paused or on phones).
+// The free demo nearest the centre loops; every other one holds its start frame (its end, when paused).
 function decide() {
   const can = (d) => d.auto && d.enough && !d.done && !d.paused && !motion.paused && !document.hidden && !reduceMotion.matches
     && !phoneStill(d) && !d.el.closest('[data-entering]') && (!claimed() || d.claimed);
   const free = all.filter(can);
   const best = turn(free) || free.sort((a, b) => distance(a) - distance(b))[0];
   for (const d of all) {
-    if (!d.auto) continue;
-    if (d === best) { if (!d.looping) { d.looping = true; begin(d); } continue; }
+    if (!d.auto || phoneStill(d)) continue; // phones: phoneSee
+    if (d === best) { if (!d.looping && !playing()) { d.looping = true; begin(d); } continue; }
     if (claimed() && !d.claimed) continue; // settled by the claim, it holds its end frame
     if (d.done && !d.looping) continue; // three rounds played: it stays on its end frame
-    const still = d.paused || motion.paused || reduceMotion.matches || phoneStill(d) || d.idle === 'end';
-    if (d.looping) stop(d, still ? 'end' : 'start');
-    else if (!still && d.phase !== 'start') { d.hooks.reset(); set(d, 'start'); }
-    else if (still && d.phase !== 'end') { d.hooks.finish(); set(d, 'end'); }
+    const rest = still(d) || d.idle === 'end';
+    if (d.looping) stop(d, rest ? 'end' : 'start');
+    else if (!rest && d.phase !== 'start') { d.hooks.reset(); set(d, 'start'); }
+    else if (rest && d.phase !== 'end') { d.hooks.finish(); set(d, 'end'); }
   }
 }
 
@@ -159,14 +210,19 @@ function begin(d) {
   cycle(d);
 }
 
-function cycle(d) {
+// The film starts from its first frame; returns its length in ms.
+function run(d) {
   clearTimeout(d.timer);
   d.hooks.reset();
   set(d, 'start');
   void d.el.offsetWidth; // a reflow, so the CSS animations of «run» start again from 0
   set(d, 'run');
   d.el.dispatchEvent(new CustomEvent('demo:run'));
-  const ms = d.hooks.play() ?? d.duration;
+  return d.hooks.play() ?? d.duration;
+}
+
+function cycle(d) {
+  const ms = run(d);
   // The round runs to its end (only the caller's own held() can stop its clock); the rest
   // after it waits for the default hold too.
   wait(d, ms, () => {
@@ -204,6 +260,7 @@ function wait(d, ms, fn, hold = () => Boolean(d.hooks.held?.())) {
 }
 
 function stop(d, frame) {
+  if (d.looping) queueMicrotask(next);
   d.looping = false;
   clearTimeout(d.timer);
   if (frame === 'end') { d.hooks.finish(); set(d, 'end'); } else { d.hooks.reset(); set(d, 'start'); }
@@ -215,7 +272,7 @@ function paint(d) {
   if (!b) return;
   // A single-frame demo (a moving row) has nothing to step: no button there under reduced motion.
   if (reduceMotion.matches && d.frames < 2) b.setAttribute('data-wait', ''); else b.removeAttribute('data-wait');
-  const mode = reduceMotion.matches ? 'step' : d.paused ? 'play' : 'pause';
+  const mode = reduceMotion.matches ? 'step' : d.paused || (phoneStill(d) && !d.looping) ? 'play' : 'pause';
   b.dataset.mode = mode;
   b.querySelector('.loopctl__text').textContent = b.dataset[`${mode}Label`];
   if (mode === 'step') b.removeAttribute('aria-pressed'); else b.setAttribute('aria-pressed', String(mode === 'play'));
@@ -260,11 +317,19 @@ export function demo(el, { reset = () => {}, play = () => {}, finish = () => {},
     clearTimeout(d.timer);
     finish();
     set(d, 'end');
+    if (phoneStill(d)) { d.looping = false; paint(d); next(); return; }
     if (d.looping) d.timer = setTimeout(() => { if (d.looping) cycle(d); }, d.rest);
   };
-  d.replay = () => { d.round = 0; d.done = false; if (reduceMotion.matches || d.paused || motion.paused || phoneStill(d)) { finish(); set(d, 'end'); } else if (d.looping) cycle(d); else decide(); };
+  d.replay = () => {
+    d.round = 0;
+    d.done = false;
+    if (phoneStill(d) && !still(d)) { const p = playing(); if (p) stop(p, 'end'); stop(d, 'end'); d.played = false; if (d.enough) once(d); return; }
+    if (still(d)) { finish(); set(d, 'end'); } else if (d.looping) cycle(d); else decide();
+  };
   all.push(d);
   const toggle = () => {
+    // Phones: the scene has played; a tap plays it once more, a tap while it plays ends it.
+    if (phoneStill(d)) { if (d.looping) { stop(d, 'end'); paint(d); } else { d.paused = false; if (key) store.set(key, false); d.replay(); } return; }
     d.paused = !d.paused;
     if (!d.paused) { d.round = 0; d.done = false; } // resumed by the visitor: three rounds again
     if (key) store.set(key, d.paused);
@@ -283,6 +348,7 @@ export function demo(el, { reset = () => {}, play = () => {}, finish = () => {},
       if (!hit || e.target.closest('a, button, input, select, textarea, summary, label, [role="button"], [data-poke]')) return;
       if (reduceMotion.matches || motion.paused) return;
       toggle();
+      if (phoneStill(d)) return;
       mark();
       hit.classList.add('is-flash');
       setTimeout(() => hit.classList.remove('is-flash'), 1200);
@@ -316,5 +382,6 @@ export function demo(el, { reset = () => {}, play = () => {}, finish = () => {},
     set(d, 'start');
   }
   observer().observe(el);
+  near.observe(el);
   return d;
 }
