@@ -2,8 +2,7 @@
 // Built on the vendored mascot kit (assets/js/mrl-kit/, same files as on the main site):
 // - one «Bewegung pausieren» in the footer: html[data-motion="paused"] and localStorage «motion-paused»,
 //   the same key as on mrlololi.com (one origin, so a pause there holds here and back);
-// - the hub previews take turns: one plays at a time (KI, Language Starter, GeoAPP; pointing at or
-//   focusing a card takes the turn), rests at least 3 s on its finished frame, fades out, the next one;
+// - the hub previews are still pictures (Iva 16.12.2026);
 // - the 404 search loops calmly through the same conductor (rests, stops when paused or away);
 // - every mascot group is one button: a hop with its signature move and a short line.
 // Without JS nothing moves and the mascots are pictures; reduced motion: finished frames, no hops.
@@ -41,15 +40,6 @@ initMotionToggle();
 initPoke({ lines: LINES[lang()], groups: '.footer-mascots, .nf__scene' });
 // GeoAPP and Language Starter switch their language without a reload: the lines and names follow.
 new MutationObserver(() => setLines(LINES[lang()])).observe(root, { attributes: true, attributeFilter: ['lang'] });
-
-/* ---------- Hub: the three previews take turns ---------- */
-// The CSS draws each finished picture; data-play="start|run|end" plays it (landing.css).
-const LENGTH = { 'pv-ki': 2600, 'pv-lang': 2400, 'pv-geo': 4100 };
-for (const el of document.querySelectorAll('.project__visual')) {
-  const kind = Object.keys(LENGTH).find((k) => el.querySelector(`.${k}`));
-  el.dataset.demo = kind || 'preview';
-  demo(el, { duration: LENGTH[kind] || 3000, rest: 3000, rotate: true, idle: 'end', card: el.closest('.project') });
-}
 
 /* ---------- 404: Logik searches with the magnifier; a click and Live finds the page ---------- */
 const nf = document.querySelector('.nf__scene');

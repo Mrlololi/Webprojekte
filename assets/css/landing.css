@@ -159,8 +159,6 @@
 
     .projects__grid > .project:first-child .project__visual {
       flex: 0 0 42%;
-      height: auto;
-      min-height: 15rem;
     }
   }
 
@@ -191,24 +189,21 @@
     position: relative;
     display: grid;
     place-items: center;
-    height: 11rem;
+    padding: var(--space-4);
     overflow: hidden;
     color: var(--c-text);
-    background: var(--tint);
+    background: var(--lav-tint);
   }
 
   .project--geo {
-    --tint: var(--pist-tint);
     --deep: var(--c-geo);
   }
 
   .project--lang {
-    --tint: var(--blue-tint);
     --deep: var(--blue-ink);
   }
 
   .project--ki {
-    --tint: var(--lav-tint);
     --deep: var(--lav-ink);
   }
 
@@ -289,146 +284,23 @@
     }
   }
 
-  /* ---------- Card previews (decorative, aria-hidden). Stage 7a (11.11.2026) / Design v7 Stage 0:
-     they take turns (assets/js/wp.js, the conductor of mrlololi.com). The base styles are the
-     finished picture (no JS, reduced motion, «Bewegung pausieren», phones < 800 px); data-play="start"
-     is the first frame, "run" plays it once, then it rests at least 3 s. Nothing ever fades out. ---------- */
+  /* ---------- Card previews (decorative, aria-hidden). Iva 16.12.2026: the drawn style of «Zum Ausprobieren» on
+     mrlololi.com: one idea each, real words, the result in a light pill with a coloured line. Static pictures. ---------- */
 
-  html[data-motion="paused"] .project__visual *,
   html[data-motion="paused"] .nf__scene * {
     animation: none !important;
   }
 
-  /* GeoAPP: 30 = ოც (20) + და (and) + ათი (10) */
-  .pv-geo {
-    display: grid;
-    gap: var(--space-2);
-    justify-items: center;
+  .pv {
+    display: block;
+    width: min(100%, 24rem);
+    height: auto;
+    font-family: var(--font-body);
+    font-weight: 700;
   }
 
-  .pv-geo__word {
+  .pv__ka {
     font-family: var(--font-ka);
-    font-size: 2.4rem;
-    font-weight: 700;
-    line-height: 1.2;
-  }
-
-  .pv-geo__sum {
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    font-weight: 700;
-  }
-
-  .pv-geo__word span,
-  .pv-geo__sum span {
-    display: inline-block;
-    padding-inline: 0.12em;
-    border-radius: 6px;
-  }
-
-  .pv-geo__a { background: var(--pink); color: var(--ink); }
-  .pv-geo__c { background: var(--blue); color: var(--ink); }
-  .pv-geo__b,
-  .pv-geo__d { background: var(--pist); color: var(--ink); }
-
-  [data-play="start"] .pv-geo__word span,
-  [data-play="start"] .pv-geo__sum span {
-    background: transparent;
-    color: var(--c-text);
-  }
-
-  [data-play="run"] .pv-geo__a { animation: pv-geo-in 0.45s ease-in-out 0.3s both; }
-  [data-play="run"] .pv-geo__c { animation: pv-geo-in 0.45s ease-in-out 1.6s both; }
-  [data-play="run"] .pv-geo__b,
-  [data-play="run"] .pv-geo__d { animation: pv-geo-in 0.45s ease-in-out 2.9s both; }
-
-  @keyframes pv-geo-in {
-    from { background: transparent; color: var(--c-text); }
-  }
-
-  /* Language Starter: greetings pop up one after the other */
-  .pv-lang {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-content: center;
-    gap: var(--space-2);
-    max-width: 17rem;
-  }
-
-  .pv-lang__b {
-    position: relative;
-    color: var(--ink);
-    padding: 0.3rem 0.85rem;
-    font-weight: 700;
-    background: #FFFFFF;
-    border: 2px solid var(--ink);
-    border-radius: 1rem 1rem 1rem 0.25rem;
-  }
-
-  .pv-lang__b[lang="ka"] {
-    font-family: var(--font-ka);
-  }
-
-  .pv-lang__b--2 { background: var(--pink); }
-  .pv-lang__b--3 { background: var(--pist); }
-  .pv-lang__b--4 { background: var(--lav); }
-
-  [data-play="start"] .pv-lang__b { background: #FFFFFF; border-color: rgb(43 42 51 / 0.25); }
-  [data-play="run"] .pv-lang__b { animation: pv-pop 0.55s var(--ease) 0.2s both; }
-  [data-play="run"] .pv-lang__b--2 { animation-delay: 0.7s; }
-  [data-play="run"] .pv-lang__b--3 { animation-delay: 1.2s; }
-  [data-play="run"] .pv-lang__b--4 { animation-delay: 1.7s; }
-
-  @keyframes pv-pop {
-    from { background: #FFFFFF; border-color: rgb(43 42 51 / 0.25); transform: translateY(4px) scale(0.96); }
-  }
-
-  /* KI: three mails get their decision chip */
-  .pv-ki {
-    display: grid;
-    gap: var(--space-2);
-    width: min(80%, 17rem);
-  }
-
-  .pv-ki__row {
-    color: var(--ink);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-    padding: 0.45rem 0.6rem;
-    background: #FFFFFF;
-    border: 1px solid rgb(43 42 51 / 0.12);
-    border-radius: 10px;
-  }
-
-  .pv-ki__row i {
-    flex: 1;
-    height: 0.5rem;
-    max-width: 6rem;
-    background: rgb(43 42 51 / 0.18);
-    border-radius: 4px;
-  }
-
-  .pv-ki__chip {
-    padding: 0.05rem 0.45rem;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    border-radius: 6px;
-  }
-
-  .pv-ki__chip--draft { background: var(--pist); }
-  .pv-ki__chip--human { background: var(--pink); }
-  .pv-ki__chip--spam { background: #E3DBE2; }
-
-  [data-play="start"] .pv-ki__chip { background: #E3DBE2; }
-  [data-play="run"] .pv-ki__chip { animation: pv-chip 0.5s var(--ease) 0.4s both; }
-  [data-play="run"] .pv-ki__chip--human { animation-delay: 1.2s; }
-  [data-play="run"] .pv-ki__chip--spam { animation-delay: 2s; }
-
-  @keyframes pv-chip {
-    from { background: #E3DBE2; transform: scale(0.92); }
   }
 
   /* ---------- Cards reveal calmly on scroll (and again on re-entry) ---------- */

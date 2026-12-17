@@ -1,4 +1,4 @@
-// mrl-kit motion.js VERSION 1586c4738929 (vendored from mrlololi-site/site/assets/js/kit/; do not edit here, run tools/sync-mrl-kit.mjs)
+// mrl-kit motion.js VERSION 21ae51269cc6 (vendored from mrlololi-site/site/assets/js/kit/; do not edit here, run tools/sync-mrl-kit.mjs)
 // Motion conductor (design system 5.3, Stage 0): one active demo nearest the centre, max 3 rounds
 // then rests on end frame (Infinity for ambient marquees), state reset without fade-to-0, no scene
 // loops below 800 px (v8.1, Iva 15.12.2026: there each scene plays ONCE when it comes into view, see

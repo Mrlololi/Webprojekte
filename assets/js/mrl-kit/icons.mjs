@@ -1,4 +1,4 @@
-// mrl-kit icons.mjs VERSION 1586c4738929 (vendored from mrlololi-site/site/assets/js/kit/; do not edit here, run tools/sync-mrl-kit.mjs)
+// mrl-kit icons.mjs VERSION 21ae51269cc6 (vendored from mrlololi-site/site/assets/js/kit/; do not edit here, run tools/sync-mrl-kit.mjs)
 // Icon set «mrlololi line» (Stage 7b, design system v1 section 3). Build time only: templates import
 // this module the way they import mascot-art.js; no page loads it in the browser.
 // Drawing rules (3.1): 24 grid with 2 units of padding; circles, rounded rectangles, lines and arcs,
@@ -36,6 +36,8 @@ export const ICONS = {
   sliders: { tone: 'pink', body: `<path d="M4 7h10.5M19.5 7h.5M4 12h16M4 17h7M16 17h4"/><circle class="m" cx="17" cy="7" r="2.5" ${F}/><circle cx="13.5" cy="17" r="2.5"/>` },
   tap: { tone: 'blue', body: `<path class="m" d="M8.5 12.5V5.25a1.75 1.75 0 0 1 3.5 0V10.5l5 1.1a2.5 2.5 0 0 1 1.9 2.85L18 20.5H10.5L6.2 15.6c-1.1-1.4.7-3.1 2.3-1.9z" ${F}/>` },
   person: { tone: 'lav', body: `<circle class="m" cx="12" cy="8" r="4" ${F}/><path d="M4.5 20.5c.7-4 3.6-6 7.5-6s6.8 2 7.5 6"/>` },
+  // Languages (Iva 16.12.2026, «Worauf Sie sich verlassen können»): two speech bubbles.
+  speech: { tone: 'lav', body: `<path d="M5.5 3h8A2.5 2.5 0 0 1 16 5.5v4a2.5 2.5 0 0 1-2.5 2.5H9.5L6 15v-3h-.5A2.5 2.5 0 0 1 3 9.5v-4A2.5 2.5 0 0 1 5.5 3z" ${F}/><path class="m" d="M19 9.5a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2v3l-3.5-3H12a2 2 0 0 1-2-2"/>` },
   mail: { tone: 'pist', body: `<rect x="2.5" y="5.5" width="19" height="13.5" rx="2.5" ${F}/><path class="m" d="M3.5 7.5l8.5 6 8.5-6"/>` },
 };
 
