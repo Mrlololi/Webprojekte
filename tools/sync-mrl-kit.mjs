@@ -4,7 +4,7 @@
 // Language Starter are offline apps); it keeps a copy in assets/js/mrl-kit/ with a VERSION header.
 //   node tools/sync-mrl-kit.mjs           copy the kit (after a change on the main site)
 //   node tools/sync-mrl-kit.mjs --check   exit 1 if a copy differs from the source (QA gate)
-// The VERSION line is the date of the copy plus a short hash of the three source files.
+// The VERSION line is the date of the copy plus a short hash of the source files.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
@@ -16,7 +16,7 @@ const site = resolve(here, '..');
 const SRC = process.env.MRL_KIT || resolve(site, '..', '..', 'mrlololi-site', 'site', 'assets', 'js', 'kit');
 const OUT = join(site, 'assets', 'js', 'mrl-kit');
 // Stage 7b: icons.mjs (build time only) and enter.js are vendored too; nothing here loads them yet (7f).
-const FILES = ['mascot-art.js', 'mascot-react.js', 'motion.js', 'icons.mjs', 'enter.js'];
+const FILES = ['mascot-art.js', 'mascot-react.js', 'motion.js', 'icons.mjs', 'enter.js', 'film.js'];
 
 if (!existsSync(SRC)) { console.error(`kit source not found: ${SRC}`); process.exit(2); }
 // Line endings do not count (Git may check the files out with CRLF on Windows).

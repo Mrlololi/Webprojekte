@@ -179,9 +179,12 @@
 
   @media (hover: hover) and (pointer: fine) {
     .project:hover {
-      transform: translateY(-2px);
       border-color: var(--c-border-strong);
       box-shadow: var(--shadow-2);
+    }
+
+    html:not([data-motion="paused"]) .project:hover {
+      transform: translateY(-4px);
     }
   }
 
@@ -285,7 +288,9 @@
   }
 
   /* ---------- Card previews (decorative, aria-hidden). Iva 16.12.2026: the drawn style of «Zum Ausprobieren» on
-     mrlololi.com: one idea each, real words, the result in a light pill with a coloured line. Static pictures. ---------- */
+     mrlololi.com: one idea each, real words, the result in a light pill with a coloured line.
+     Iva 17.12.2026: each is a short film (wp.js, mrl-kit/film.js); the markup is its last frame, the same kinds of
+     parts as on mrlololi.com (home.css). ---------- */
 
   html[data-motion="paused"] .nf__scene * {
     animation: none !important;
@@ -301,6 +306,43 @@
 
   .pv__ka {
     font-family: var(--font-ka);
+  }
+
+  .fx {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .fx--draw {
+    transform-origin: left;
+  }
+
+  [data-film] :is(.fx, .fx--tick circle) {
+    transition: opacity 0.45s ease, transform 0.45s var(--ease), fill 0.45s ease;
+  }
+
+  [data-film="run"] :is(.fx, .fx--tick circle) {
+    transition-delay: var(--at);
+  }
+
+  [data-film="start"] :is(.fx--in, .fx--pop, .fx--slide) {
+    opacity: 0;
+  }
+
+  [data-film="start"] .fx--pop {
+    transform: scale(0.92);
+  }
+
+  [data-film="start"] .fx--slide {
+    transform: translateX(24px);
+  }
+
+  [data-film="start"] .fx--draw {
+    transform: scaleX(0);
+  }
+
+  [data-film="start"] .fx--tick circle {
+    fill: var(--c-border);
   }
 
   /* ---------- Cards reveal calmly on scroll (and again on re-entry) ---------- */

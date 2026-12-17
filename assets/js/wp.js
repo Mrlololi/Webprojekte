@@ -2,7 +2,7 @@
 // Built on the vendored mascot kit (assets/js/mrl-kit/, same files as on the main site):
 // - one «Bewegung pausieren» in the footer: html[data-motion="paused"] and localStorage «motion-paused»,
 //   the same key as on mrlololi.com (one origin, so a pause there holds here and back);
-// - the hub previews are still pictures (Iva 16.12.2026);
+// - the hub previews are short films (Iva 17.12.2026), played like the ones on mrlololi.com;
 // - the 404 search loops calmly through the same conductor (rests, stops when paused or away);
 // - every mascot group is one button: a hop with its signature move and a short line.
 // Without JS nothing moves and the mascots are pictures; reduced motion: finished frames, no hops.
@@ -40,6 +40,17 @@ initMotionToggle();
 initPoke({ lines: LINES[lang()], groups: '.footer-mascots, .nf__scene' });
 // GeoAPP and Language Starter switch their language without a reload: the lines and names follow.
 new MutationObserver(() => setLines(LINES[lang()])).observe(root, { attributes: true, attributeFilter: ['lang'] });
+
+/* ---------- Hub: the three previews play in view, then rest ---------- */
+const pv = (key) => document.querySelector(`.pv[data-pv="${key}"]`);
+if (pv('ki')) {
+  // Only here: the two apps keep their offline list without it.
+  import('./mrl-kit/film.js').then(({ films, strip }) => {
+    const ki = strip(pv('ki'), 3000), lang = strip(pv('lang'), 2800), geo = strip(pv('geo'), 2800);
+    films(ki.el, [ki], { rotate: true, rest: 4000, card: '.project' });
+    films(lang.el, [lang, geo], { rotate: true, idle: 'end', rest: 4000, wide: 736, step: 1200, card: '.project' });
+  });
+}
 
 /* ---------- 404: Logik searches with the magnifier; a click and Live finds the page ---------- */
 const nf = document.querySelector('.nf__scene');

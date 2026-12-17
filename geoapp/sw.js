@@ -9,7 +9,7 @@
  * number in CACHE. Recordings in audio/ are not listed: each one is saved
  * the first time it is played, so it then plays offline too.
  */
-var CACHE = 'geoapp-v8'; // v9: digits from the heading font, kit icon
+var CACHE = 'geoapp-v9'; // v9.2: mrl-kit, wp.js
 var FILES = [
   './',
   './index.html',

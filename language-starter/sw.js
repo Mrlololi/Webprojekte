@@ -14,7 +14,7 @@
  *
  * If you add a file the app needs, add it to FILES as well.
  */
-var CACHE = 'langstarter-v10'; // v9: digits from the heading font, kit icon
+var CACHE = 'langstarter-v11'; // v9.2: mrl-kit, wp.js
 var TIMEOUT_MS = 3000;
 var FILES = [
   './',

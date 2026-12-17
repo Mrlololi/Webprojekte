@@ -1,4 +1,4 @@
-// mrl-kit icons.mjs VERSION 21ae51269cc6 (vendored from mrlololi-site/site/assets/js/kit/; do not edit here, run tools/sync-mrl-kit.mjs)
+// mrl-kit icons.mjs VERSION bf51c0259852 (vendored from mrlololi-site/site/assets/js/kit/; do not edit here, run tools/sync-mrl-kit.mjs)
 // Icon set «mrlololi line» (Stage 7b, design system v1 section 3). Build time only: templates import
 // this module the way they import mascot-art.js; no page loads it in the browser.
 // Drawing rules (3.1): 24 grid with 2 units of padding; circles, rounded rectangles, lines and arcs,
@@ -30,6 +30,8 @@ export const ICONS = {
   // Home process, four steps (redrawn from the 40 grid of Stage 6).
   calendar: { tone: 'pink', body: `<rect x="3.5" y="5" width="17" height="15.5" rx="2.5" ${F}/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path class="m" pathLength="1" d="M8.5 15l2.5 2.5 4.5-4.5"/>` },
   offer: { tone: 'pink', body: `<rect x="5" y="2.5" width="14" height="19" rx="2.5" ${F}/><g class="m"><path pathLength="1" d="M8.5 8h7"/><path pathLength="1" d="M8.5 12h7"/><path pathLength="1" d="M8.5 16h4"/></g>` },
+  // «Festpreis-Angebot» (Iva 17.12.2026): the offer with its price tag. The lines of the sheet never move.
+  'price-offer': { tone: 'pink', body: `<path d="M10.5 21.5H6A2.5 2.5 0 0 1 3.5 19V5A2.5 2.5 0 0 1 6 2.5h8A2.5 2.5 0 0 1 16.5 5v4.5"/><path d="M7 7h6M7 11h4.5M7 15h2"/><g class="m"><rect x="10.3" y="12.4" width="12" height="7.2" rx="2.4" transform="rotate(-45 16.3 16)" ${F}/><circle cx="18.9" cy="13.4" r="1"/></g>` },
   blocks: { tone: 'blue', body: `<rect x="3.5" y="14.5" width="8" height="6" rx="1.5"/><rect x="12.5" y="14.5" width="8" height="6" rx="1.5"/><rect class="m" x="8" y="4.5" width="8" height="6" rx="1.5" ${F}/>` },
   key: { tone: 'pist', body: `<g class="m"><circle cx="8" cy="12" r="4" ${F}/><path d="M12 12h9M18 12v3M21 12v2.5"/></g>` },
   // Phone menu tiles (v8.1 point 10, Iva 15.12.2026: variant B, centred).
